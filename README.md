@@ -1,8 +1,49 @@
 # fotographi
 
-a tool where you can search your messy, unnamed photos/videos files using English visual language and description.
+a tool where you can search your messy, unnamed photos/videos files using natural visual language and description.
+
+problems:
+- takes extremely long even on a folder with just images. wonder how itll go with videos or complex images
+- query must be specific in order to have a higher score.
+
+questions & problems:
+- is it really possible to evaluate my model? because its inputs are images and the images are unlabeled and are completely dependent on unique labels, it's hard to evaluate. however, it is easy to distinguish a label to an image as a human, but how about in a computer sense and evaluate the model and learn how to improve it?
+- when it comes to high res photos, up to 4k or 6k, would it be better for the model to embed off of a compressed version of the high res photo to reduce model embedding time, or would it ruin the similarity scores? is it better to prioritize speed or accuarcy? how could i get the best of both worlds?
+- having 2 extremely similar images, but different. how would the model succeed in ranking them based off of the user's query?
+- is there a difference between having multiple tokenizer labels vs just one long tokenizer label
+
+potential implementations
+- open_clip can translate audio. for videos, auditory language can semantically find videos corresponding to that natural language
+
+
+
+v0.1 (11/26/26)
+open_clip model that translates between natural language and images, and scores by similarity
+pathlib that can access across folders, directories, and filtering by images/videos
+
+v0.2
+speed up embedding model & accuracy
+
+documentation:
 
 v0.1
-terminal line w commands, ran at a folder w videos/photos to search on that folder
-machine learning model
-photo content to be trained upon
+foto embedimgs "white blossom trees with a bright blue background"
+
+(photos inside of foto-examples)
+9.jpg 0.2893904745578766 (>0.25, great score)
+5.jpg 0.11952299624681473 (others <0.18, bad score)
+6.jpg 0.06732656061649323
+1.jpg 0.05616056174039841
+2.jpg 0.051808085292577744
+4.jpg 0.03995863348245621
+3.jpg 0.016046030446887016
+7.jpg 0.004562310874462128
+8.jpg 0.001427292823791504
+
+concepts learnt:
+- open-clip
+- model has 2 modes: evaluation (testing, validation) & training
+- tensor reshaping and batching
+- pathlib & cli
+- lru when loading heavy models
+- torch.nograd when the model is being ran

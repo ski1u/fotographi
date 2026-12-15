@@ -1,3 +1,5 @@
+from functools import lru_cache
+
 import open_clip
 import torch
 
@@ -7,30 +9,28 @@ from .images import findImages
 
 MODEL_NAME = "hf-hub:laion/CLIP-ViT-B-32-DataComp.XL-s13B-b90K"
 
-model, preprocess = open_clip.create_model_from_pretrained(MODEL_NAME)
-tokenizer = open_clip.get_tokenizer(MODEL_NAME)
-# ^ breaks down text into smaller pieces, that's translated to computer-readable IDs
+@lru_cache(maxsize=1)
+def _load_model():
+    model, preprocess = open_clip.create_model_from_pretrained(MODEL_NAME)
+    tokenizer = open_clip.get_tokenizer(MODEL_NAME)
+    # ^ breaks down text into smaller pieces, that's translated to computer-readable IDs
+    model.eval()
+    return model, preprocess, tokenizer
 
-# Problem: findImages takes in ALL images inside a provided folder path
-# and compares ALL images with just one label
-
-# Consider: Comparing just one image with just one label
-# Separate function to gather ALL images, and one to gather ONE
-
-def embedImages(path: str, label: str):
-    """Fetches images of a folder path, embeds it, and prints it's embedding value"""
-    images = findImages(path) # [{ name, instance, path }, ...]
+def embedImages(label: str):
+    images = findImages()
     if not images: return []
 
     tensor_list = []
+    model, preprocess, tokenizer = _load_model()
 
     for image in images:
         with Image.open(image) as img:
             tensor_list.append(preprocess(img)) # Convert PLI to 3D tensor: a model that understands
 
-    image_tensors = torch.stack(tensor_list) # torch.cat(tensor_list, dim=0) if there's .unsqueeze(0)
-    # ^ expects ONE single combined 4D tensor, not multiple in a list (formatting)
-    text = tokenizer([f"a photo of a {label}"]) # Keep it inside a list, else it would error
+    image_tensors = torch.stack(tensor_list)
+    # ^ expects ONE single combined 4D tensor
+    text = tokenizer([f"a photo of a {label}"])
 
     with torch.no_grad(): # Use no_grad everytime a model is ran for answers
         image_features = model.encode_image(image_tensors, normalize=True) # The model is being ran, encoded function
@@ -41,9 +41,6 @@ def embedImages(path: str, label: str):
 
     
     return sorted(zip(images, scores), key=lambda x: x[1], reverse=True)
-                # Sort only by the first index, which is the score
 
-# .unsqueeze(0) adds a dimension
-# .squeeze(-1) removes a dimension [N, 1] = [1], only when comparing one label/item
-# 0.18 or less, BAD SIMILARITY
-# 0.25 or more, GOOD
+# .unsqueeze(0) adds a dimension of 1
+# .squeeze(-1) removes a dimension [N, 1] = [N], only when comparing one label/item
