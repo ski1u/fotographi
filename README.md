@@ -15,23 +15,26 @@ questions & problems:
 potential implementations
 - open_clip can translate audio. for videos, auditory language can semantically find videos corresponding to that natural language
 
+functionality:
+- index: open each photo and video frame > run it to an image encoder
+- search: natural language > run it to a text encoder
+-- comparison: compare both the text and image vectors and print the closest matches
 
-
-v0.1 (11/26/26)
+## v0.1 (11/26/26)
 open_clip model that translates between natural language and images, and scores by similarity
 pathlib that can access across folders, directories, and filtering by images/videos
 
-v0.2
+## v0.2
 speed up embedding model & accuracy
 
-documentation:
+### documentation:
 
 v0.1
 foto embedimgs "white blossom trees with a bright blue background"
 
-(photos inside of foto-examples)
-9.jpg 0.2893904745578766 (>0.25, great score)
-5.jpg 0.11952299624681473 (others <0.18, bad score)
+(photos inside of foto_examples)
+9.jpg 0.2893904745578766 (>0.25, great match)
+5.jpg 0.11952299624681473 (others <0.18, bad match)
 6.jpg 0.06732656061649323
 1.jpg 0.05616056174039841
 2.jpg 0.051808085292577744
@@ -40,7 +43,9 @@ foto embedimgs "white blossom trees with a bright blue background"
 7.jpg 0.004562310874462128
 8.jpg 0.001427292823791504
 
-concepts learnt:
+great score ONLY IF the model can differ one from multiple images
+
+### concepts learnt:
 - open-clip
 - model has 2 modes: evaluation (testing, validation) & training
 - tensor reshaping and batching
