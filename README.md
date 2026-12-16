@@ -29,8 +29,8 @@ speed up embedding model & accuracy
 
 ### documentation:
 
-v0.1
-foto embedimgs "white blossom trees with a bright blue background"
+#### v0.1
+foto embed-images "white blossom trees with a bright blue background"
 
 (photos inside of foto_examples)
 9.jpg 0.2893904745578766 (>0.25, great match)
@@ -44,6 +44,15 @@ foto embedimgs "white blossom trees with a bright blue background"
 8.jpg 0.001427292823791504
 
 great score ONLY IF the model can differ one from multiple images
+
+#### v0.2
+foto embed-images "white blossom trees with a bright blue background"
+time elapsed for each action:
+- imports: 2.07s
+- load model: 2.7s
+- preprocessing: 2.35s
+- encoding 0.26s
+-- TOTAL: 7.38s
 
 ### concepts learnt:
 - open-clip
