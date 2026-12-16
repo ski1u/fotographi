@@ -1,6 +1,5 @@
 from functools import lru_cache
 from time import perf_counter
-start = perf_counter()
 
 import open_clip
 import torch
@@ -10,7 +9,6 @@ from PIL import Image
 from .images import find_images
 
 MODEL_NAME = "hf-hub:laion/CLIP-ViT-B-32-DataComp.XL-s13B-b90K"
-print(f"Imported in: {perf_counter() - start}")
 
 @lru_cache(maxsize=1)
 def _load_model():

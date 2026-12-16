@@ -54,6 +54,9 @@ time elapsed for each action:
 - encoding 0.26s
 -- TOTAL: 7.38s
 
+foto index "foto_examples"
+printed image mapped to vectors: [1.jpg, tensor([...]), 2.jpg, ...]
+
 ### concepts learnt:
 - open-clip
 - model has 2 modes: evaluation (testing, validation) & training
@@ -61,3 +64,8 @@ time elapsed for each action:
 - pathlib & cli
 - lru when loading heavy models
 - torch.nograd when the model is being ran
+
+### tasklist:
+- index: embed ONLY images into vectors, save it so it could be paired with the search cli
+-- SAVE IT via numpy, cpu, ... and connect it to search function
+- search embed ONLY natural language query into vectors, compare with saved index, and rank.
