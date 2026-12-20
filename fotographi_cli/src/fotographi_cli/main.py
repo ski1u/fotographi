@@ -31,15 +31,16 @@ def print_embeds(label: str):
 def print_index(path: str = typer.Argument("")):
     """Fetches images of a folder path, embeds it into vectors, and saves it for the search CLI until indexed to another folder"""
     from .index import index
-
-    content = index(path)
-    print(content)
+    
+    index(path)
 
 @app.command("search")
 def print_search(query: str):
+    """Searches the best images based off of indexed images by ranking similarity scores"""
     from .search import search
 
-    content = search(query)
+    contents = search(query)
+    # print(contents)
 
 @app.callback() # Dummy command so Typer doesn't think the CLI just runs one function
 def dummy():

@@ -11,6 +11,7 @@ questions & problems:
 - when it comes to high res photos, up to 4k or 6k, would it be better for the model to embed off of a compressed version of the high res photo to reduce model embedding time, or would it ruin the similarity scores? is it better to prioritize speed or accuarcy? how could i get the best of both worlds?
 - having 2 extremely similar images, but different. how would the model succeed in ranking them based off of the user's query?
 - is there a difference between having multiple tokenizer labels vs just one long tokenizer label
+- for np.savez, it saves a .npz file in which it stores index embeddings. however, what is the ideal place for that .npz file? when should it be deleted? how much storage and memory would it take?
 
 potential implementations
 - open_clip can translate audio. for videos, auditory language can semantically find videos corresponding to that natural language
