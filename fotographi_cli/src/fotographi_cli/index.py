@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 
 from .helpers.images import find_images
-from .helpers.embed_ import embed_images
+from .helpers.embed import embed_images
 
 def index(path: str = ""):
     dir = Path.cwd() / path.lstrip("/")

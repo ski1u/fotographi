@@ -1,6 +1,9 @@
 from time import perf_counter
 
 import numpy as np
+import torch
+
+from .helpers.load_model import _load_model
 
 def search(query: str):
     if not query: return
@@ -9,7 +12,16 @@ def search(query: str):
     with np.load("index.npz") as data:
         print(f"Index loaded in: {perf_counter() - start}")
         
+        model, preprocess, tokenizer = _load_model()
         image_names, vectors = data["names"], data["vectors"]
-        print(image_names, vectors)
 
-        data.close()
+        text = tokenizer([f"a photo of a {query}"])
+
+        start = perf_counter()
+        with torch.no_grad():
+            text_features = model.encode_text(text, normalize=True)
+            similarity = torch.from_numpy(vectors) @ text_features.T
+            scores = similarity.squeeze(-1).tolist()
+        print(f"Searched in: {perf_counter() - start}")
+
+        return sorted(zip([str(img) for img in image_names], scores), key=lambda x: x[1], reverse=True)
