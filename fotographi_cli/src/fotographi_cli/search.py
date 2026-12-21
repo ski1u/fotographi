@@ -12,14 +12,14 @@ def search(query: str):
     with np.load("index.npz") as data:
         print(f"Index loaded in: {perf_counter() - start}")
         
-        model, preprocess, tokenizer = _load_model()
+        model, _, tokenizer, device = _load_model()
         image_names, vectors = data["names"], data["vectors"]
 
-        text = tokenizer([f"a photo of a {query}"])
+        text = tokenizer([f"a photo of a {query}"]).to(device)
 
         start = perf_counter()
         with torch.no_grad():
-            text_features = model.encode_text(text, normalize=True)
+            text_features = model.encode_text(text, normalize=True).cpu().numpy()
             similarity = torch.from_numpy(vectors) @ text_features.T
             scores = similarity.squeeze(-1).tolist()
         print(f"Searched in: {perf_counter() - start}")

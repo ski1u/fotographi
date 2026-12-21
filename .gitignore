@@ -1,0 +1,4 @@
+index.npz
+
+__pycache__/
+*.py[cod]

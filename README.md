@@ -12,6 +12,7 @@ questions & problems:
 - having 2 extremely similar images, but different. how would the model succeed in ranking them based off of the user's query?
 - is there a difference between having multiple tokenizer labels vs just one long tokenizer label
 - for np.savez, it saves a .npz file in which it stores index embeddings. however, what is the ideal place for that .npz file? when should it be deleted? how much storage and memory would it take? and depending on where the index CLI is ran, how might the location of the .npz file be? how might .load find it?
+- difference between saving it on the cpu vs. creating a .npz file? if .cpu.numpy stores it inside of the cpu memory, wouldnt that take storage FROM my operating system? and therefore, when should it be deleted, and how to prevent duplicates? should lru be in use?
 
 potential implementations
 - open_clip can translate audio. for videos, auditory language can semantically find videos corresponding to that natural language

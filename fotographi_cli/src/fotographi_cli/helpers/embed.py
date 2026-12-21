@@ -8,7 +8,7 @@ from PIL import Image
 def embed_images(images: [] = []): # Edge case: only 1 image
     if not images: return []
 
-    model, preprocess, tokenizer = _load_model()
+    model, preprocess, _, device = _load_model()
     tensor_list = []
 
     start = perf_counter()
@@ -17,13 +17,13 @@ def embed_images(images: [] = []): # Edge case: only 1 image
             tensor_list.append(preprocess(img))
 
     print(f"Preprocessed in: {perf_counter() - start}")
-    image_tensors = torch.stack(tensor_list)
+    image_tensors = torch.stack(tensor_list).to(device)
 
     start = perf_counter()
     with torch.no_grad():
         image_features = model.encode_image(image_tensors, normalize=True)
     print(f"Encoded in: {perf_counter() - start}")
 
-    return list(zip([img.name for img in images], image_features)) # [(image_0, image_vector_0)]
+    return list(zip([img.name for img in images], image_features.cpu().numpy())) # [(image_0, image_vector_0)]
     # shape = [N, 512]
     # N = # of images in folder
