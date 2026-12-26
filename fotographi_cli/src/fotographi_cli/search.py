@@ -1,3 +1,4 @@
+from pathlib import Path
 from time import perf_counter
 
 import numpy as np
@@ -13,7 +14,7 @@ def search(query: str):
         print(f"Index loaded in: {perf_counter() - start}")
         
         model, _, tokenizer, device = _load_model()
-        image_names, vectors = data["names"], data["vectors"]
+        images, vectors = data["images"], data["vectors"]
 
         text = tokenizer([f"a photo of a {query}"]).to(device)
 
@@ -24,4 +25,4 @@ def search(query: str):
             scores = similarity.squeeze(-1).tolist()
         print(f"Searched in: {perf_counter() - start}")
 
-        return sorted(zip([str(img) for img in image_names], scores), key=lambda x: x[1], reverse=True)
+        return sorted(zip([Path(img).name for img in images], scores), key=lambda x: x[1], reverse=True)

@@ -5,6 +5,8 @@ a tool where you can search your messy, unnamed photos/videos files using natura
 problems:
 - takes extremely long even on a folder with just images. wonder how itll go with videos or complex images
 - query must be specific in order to have a higher score.
+- corrupt files
+- duplicate file names in different folders
 
 questions & problems:
 - is it really possible to evaluate my model? because its inputs are images and the images are unlabeled and are completely dependent on unique labels, it's hard to evaluate. however, it is easy to distinguish a label to an image as a human, but how about in a computer sense and evaluate the model and learn how to improve it?
@@ -68,4 +70,5 @@ printed image mapped to vectors: [1.jpg, tensor([...]), 2.jpg, ...]
 - torch.nograd when the model is being ran
 
 ### tasklist:
-- .cpu, .numpy, json
+- implement pytest for unit testing and ci/cd
+- when updating index, especially from the SAME folder, ONLY index the newly updated contents (changed images or newly added), not reiterating the same ones

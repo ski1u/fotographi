@@ -19,7 +19,6 @@ def _load_model():
     start = perf_counter()
     model, preprocess = open_clip.create_model_from_pretrained(MODEL_NAME, device=device)
     tokenizer = open_clip.get_tokenizer(MODEL_NAME)
-    # ^ breaks down text into smaller pieces, that's translated to computer-readable IDs
     model.eval()
 
     print(f"Model loaded in {perf_counter() - start}")
