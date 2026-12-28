@@ -3,6 +3,8 @@ import filecmp
 
 import numpy as np
 
+from .embed import embed_images
+
 def find_images(path: str = "", indiv: bool = False) -> list[PosixPath]:
     dir = Path.cwd()
     img_path = dir / path.lstrip("/")
@@ -14,21 +16,50 @@ def find_images(path: str = "", indiv: bool = False) -> list[PosixPath]:
         res = []
 
         with np.load("index.npz") as data: # PROBLEM: what if the all_images and prev_index aren't in order? -> use sets
-            images = data["images"] # nparray of strings of posixpaths, Path() to convert back
+            images, old_vectors = data["images"], data["vectors"] # nparray of strings of posixpaths, Path() to convert back
             len_all = len(all_images)
             len_prev = len(images)
+            lt, eq = len_all < len_prev, len_all == len_prev
 
-            modified_res = list(set(all_images) - set([Path(img) for img in images]))
-            if len_all > len_prev: res += modified_res
-            elif len_all < len_prev: res += [img for img in all_images if img not in modified_res]
+            set_all = set(all_images)
+            set_prev = set([Path(img) for img in images])
 
-            # same/modified
-            new_all = [img for img in all_images if img not in modified_res]
-            new_prev = [img for img in images if img not in modified_res]
-            for i in range(len(new_all or new_prev)):
+            modified_res = list(set_all - set_prev) if not lt else list(set_prev - set_all) # if lt, deleted images here
+            # print(set_all, "\n", set_prev)
+
+            # check for +/-
+            if not lt: res += modified_res
+            elif lt: res += [img for img in all_images if img not in modified_res]
+            # print("MODIFIED", modified_res)
+
+            # check if same/modified, new_all == new_prev
+            new_all = [img for img in set_all if img not in modified_res]
+            new_prev = [img for img in set_prev if img not in modified_res]
+            # print("DIFFERENCE", new_all, "\n", new_prev)
+            # print(lt, [vectors[i] for i in range(len(vectors)) if images[i] not in new_prev])
+            for i in range(min(len(new_all), len(new_prev))):
                 new = new_all[i]
                 diff = not filecmp.cmp(Path(new), Path(new_prev[i]), shallow=False) # not file.cmp() = file difference
 
                 if diff: res.append(new)
-        return res
+            print("RES", res, "\n", modified_res)
+        if lt:
+            np.savez("index.npz", images=[str(r) for r in res], vectors=[old_vectors[i] for i in range(len(old_vectors)) if images[i] not in new_prev])
+            print("File(s) removed.")
+        elif not eq and not lt:
+            new_vectors = embed_images(res)
+            old_images = [img for img in images if img not in res]
+
+            np.savez("index.npz", images=[str(r) for r in [*old_images, *res]], vectors=[*old_vectors, *[v[1] for v in new_vectors]])
+            print("File(s) added.")
+        else: return res # only runs if eq
+        return []
     return all_images
+
+# speculations: vectors aren't correctly corresponding to the right image after an image is removed and index
+# therefore it marks the files as "different", when it's not
+
+# errors: after "file added", index again with no changes >
+# a bunch of random files are included onto res, and eq == True, embedded and indexed
+
+# error most likely stems from the "files added" indexing. incorrect images corresponding to vectors
