@@ -1,30 +1,33 @@
-from pathlib import Path, PosixPath
 import filecmp
+from pathlib import Path
 
 import numpy as np
 
 from .embed import embed_images
 
-def find_images(path: str = "", indiv: bool = False) -> list[PosixPath]:
+
+def find_images(path: str = "", indiv: bool = False) -> list[Path]:
     dir = Path.cwd()
     img_path = dir / path.lstrip("/")
     all_images = [f for f in img_path.iterdir() if f.suffix.lower() in (".png", ".jpg", ".jpeg") and f.is_file()]
 
-    prev_index = next(dir.glob("index.npz"), None)
+    prev_index = next(dir.glob("index.npz"), None) # fetch existing index.npz
 
     if prev_index and not indiv: # check for file changes or +/- inside folder
         res = []
 
-        with np.load("index.npz") as data: # PROBLEM: what if the all_images and prev_index aren't in order? -> use sets
+        with np.load("index.npz") as data:
             images, old_vectors = data["images"], data["vectors"] # nparray of strings of posixpaths, Path() to convert back
+            old_index = dict(zip(images, old_vectors))
+            
             len_all = len(all_images)
             len_prev = len(images)
             lt, eq = len_all < len_prev, len_all == len_prev
 
             set_all = set(all_images)
-            set_prev = set([Path(img) for img in images])
+            set_old = {Path(img) for img in images}
 
-            modified_res = list(set_all - set_prev) if not lt else list(set_prev - set_all) # if lt, deleted images here
+            modified_res = list(set_all - set_old) if not lt else list(set_old - set_all) # if lt, deleted images here
             # print(set_all, "\n", set_prev)
 
             # check for +/-
@@ -33,18 +36,18 @@ def find_images(path: str = "", indiv: bool = False) -> list[PosixPath]:
             # print("MODIFIED", modified_res)
 
             # check if same/modified, new_all == new_prev
-            new_all = [img for img in set_all if img not in modified_res]
-            new_prev = [img for img in set_prev if img not in modified_res]
+            all, old = [img for img in set_all if img not in modified_res], [img for img in set_old if img not in modified_res]
+            new_all, new_old = dict(zip([img.name for img in all], all)), dict(zip([img.name for img in old], old))
             # print("DIFFERENCE", new_all, "\n", new_prev)
             # print(lt, [vectors[i] for i in range(len(vectors)) if images[i] not in new_prev])
-            for i in range(min(len(new_all), len(new_prev))):
-                new = new_all[i]
-                diff = not filecmp.cmp(Path(new), Path(new_prev[i]), shallow=False) # not file.cmp() = file difference
+            for img_name in new_all:
+                new = new_all.get(img_name)
+                diff = not filecmp.cmp(str(new), str(new_old.get(img_name)), shallow=False) # not file.cmp() = file difference
 
                 if diff: res.append(new)
             print("RES", res, "\n", modified_res)
         if lt:
-            np.savez("index.npz", images=[str(r) for r in res], vectors=[old_vectors[i] for i in range(len(old_vectors)) if images[i] not in new_prev])
+            np.savez("index.npz", images=[str(r) for r in res], vectors=[vec for img, vec in old_index.items() if Path(img) not in modified_res])
             print("File(s) removed.")
         elif not eq and not lt:
             new_vectors = embed_images(res)
