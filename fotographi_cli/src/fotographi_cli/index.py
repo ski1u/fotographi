@@ -2,8 +2,9 @@ from time import perf_counter
 
 import numpy as np
 
-from .helpers.images import find_images
 from .helpers.embed import embed_images
+from .helpers.images import find_images
+
 
 def index(path: str = ""):
     images = find_images(path)

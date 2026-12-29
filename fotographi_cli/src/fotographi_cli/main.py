@@ -7,6 +7,7 @@ app = typer.Typer(help="a tool for photographers, filmmakers, and video editors.
 def print_details(path: str = typer.Argument("")): # higher-order function, uses find_images that returns a list and uses it to print after running CLI
     """Finds all image files and returns out their detail of a given folder path."""
     from PIL import Image
+
     from .helpers.images import find_images
 
     images = find_images(path, indiv=True)
