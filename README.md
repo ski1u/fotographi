@@ -61,6 +61,11 @@ time elapsed for each action:
 foto index "foto_examples"
 printed image mapped to vectors: [1.jpg, tensor([...]), 2.jpg, ...]
 
+foto search "white blossom tree with a bright blue background"
+[('1.jpg', 0.3025693893432617), ('2.jpg', 0.0745328739285469), ('6.jpg', 0.05459561198949814), ('7.jpg', 0.04966405779123306), ('4.jpg', 0.04040240868926048), ('9.jpg', 0.02966780588030815), ('8.jpg', 0.023829633370041847), ('10.jpg', 0.0238296240568161), ('3.jpg', 0.022160224616527557), ('5.jpg', -0.011626838706433773)]
+
+incorrect after had trying to implement indexing only changes feature (should be 9)
+
 ### concepts learnt:
 - open-clip
 - model has 2 modes: evaluation (testing, validation) & training
